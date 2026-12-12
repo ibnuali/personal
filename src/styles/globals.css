@@ -422,7 +422,7 @@
   transform: translateY(-2px);
 }
 
-/* §4: Reveals handled by Motion springs in Content.tsx */
+/* Reveals: see "Motion" section below */
 
 /* ── Boot Loader ── */
 .loader-screen {
@@ -439,7 +439,7 @@
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Exit handled by Motion spring in BootLoader.tsx */
+/* Exit: .loader-screen.leaving below */
 
 /* scanline overlay */
 .loader-screen::before {
@@ -618,7 +618,7 @@
   color: var(--foreground);
 }
 
-/* Active indicator handled by Motion spring in Nav.tsx */
+/* Active indicator: .nav-indicator below */
 .nav-link::after {
   content: "";
   position: absolute;

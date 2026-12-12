@@ -67,3 +67,8 @@ export const homeHead = [
   HtmlHead.meta({ name: "twitter:creator", content: "@iibnuali" }),
   HtmlHead.jsonLd(personSchema)
 ]
+
+export const notFoundHead = [
+  Head.title(`404 | ${SITE_NAME}`),
+  HtmlHead.meta({ name: "robots", content: "noindex" })
+]

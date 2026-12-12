@@ -9,4 +9,5 @@ export default layerHttp(App, {
   base: import.meta.env.BASE_URL
 })
 
-export const prerender = [AppRoute.Home.href()]
+// "/404" matches the NotFound route, so the build writes it as 404.html.
+export const prerender = [AppRoute.Home.href(), "/404"]

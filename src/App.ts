@@ -7,9 +7,10 @@ import { Nav } from "./components/Nav.ts"
 import { TrackScroll } from "./components/scrollPosition.ts"
 import { ScrollToTop as ScrollToTopButton } from "./components/ScrollToTop.ts"
 import { HomePage } from "./pages/HomePage.ts"
+import { NotFoundPage } from "./pages/NotFoundPage.ts"
 import { BOOT_SEQUENCE } from "./domain/portfolio.ts"
 import { AppRoute } from "./routes.ts"
-import { homeHead } from "./seo.ts"
+import { homeHead, notFoundHead } from "./seo.ts"
 
 export const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
@@ -72,8 +73,8 @@ export const App = Html.component({
   model: AppModel,
   message: AppMessage
 }).make({
-  init: ($) =>
-    $.set({
+  init: ($) => {
+    const model: AppModel = {
       route: $.props.route,
       isDark: true,
       revealed: [],
@@ -85,7 +86,12 @@ export const App = Html.component({
         lines: [{ text: BOOT_SEQUENCE[0].text, status: "loading" }],
         progress: percent(0.5 / STEPS)
       }
-    }).run(WaitForBootStep.make({ delay: BOOT_SEQUENCE[0].delay })),
+    }
+    // The boot sequence belongs to the portfolio page only.
+    return $.props.route._tag === "Home"
+      ? $.set(model).run(WaitForBootStep.make({ delay: BOOT_SEQUENCE[0].delay }))
+      : $.set({ ...model, boot: { ...model.boot, phase: "done" } })
+  },
   update: ($, message) =>
     AppMessage.match(message, {
       ChangedRoute: ({ route }) => $.evolve({ route }),
@@ -129,10 +135,15 @@ export const App = Html.component({
       ...(model.isDark ? ["dark"] : []),
       ...(model.boot.phase === "done" ? [] : ["loading"])
     ]),
-    ...(model.route._tag === "Home" ? homeHead : [])
+    ...(model.route._tag === "Home" ? homeHead : notFoundHead)
   ],
   view: (h, model) =>
-    h.div
+    model.route._tag === "NotFound"
+      ? h.div
+        .id("app-root")
+        .class("dot-grid-bg page-frame min-h-screen flex items-center justify-center")
+        .children(NotFoundPage(h))
+      : h.div
       .id("app-root")
       .class("dot-grid-bg page-frame min-h-screen relative")
       .onMount(

@@ -117,4 +117,19 @@ describe("App", () => {
       s.send(AppMessage.RequestedScrollToTopNav())
       assert.ok(s.pending.some((p) => p.command.name === ScrollToTop.name))
     }))
+
+  it.layer(appTestLayer("/does-not-exist"), { buildPerTest: true })("ssr unknown path", (it) => {
+    it.effect("renders the 404 page without the boot loader", () =>
+      Effect.gen(function*() {
+        const result = yield* ssr(App, Router.props(AppRoute))
+        assert.include(result.html, ">404<")
+        assert.include(result.html, "looking for doesn")
+        assert.match(result.html, /<a[^>]*href="\/"[^>]*>[\s\S]*Back to home/)
+        assert.notInclude(result.html, "loader-screen")
+        assert.notInclude(result.head.html.class, "loading")
+        assert.strictEqual(result.head.title, "404 | Ibnu Ali Mukhtarom")
+        assert.ok(result.head.meta.some((m) => m.name === "robots" && m.content === "noindex"))
+        assert.notOk(result.head.links.some((l) => l.attributes.rel === "canonical"))
+      }))
+  })
 })
