@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { BOOT_SEQUENCE } from "../data";
 
 export function useBootLoader() {
   const [isLoading, setIsLoading] = useState(true);
-  const [loadingExit, setLoadingExit] = useState(false);
   const [loadingLines, setLoadingLines] = useState<
     { text: string; status: "done" | "loading" }[]
   >([]);
@@ -33,12 +32,10 @@ export function useBootLoader() {
         setProgress(Math.round(((i + 1) / BOOT_SEQUENCE.length) * 100));
       }
 
-      await new Promise((r) => setTimeout(r, 400));
+      /* §4: Let AnimatePresence handle the exit — just wait for it to finish */
+      await new Promise((r) => setTimeout(r, 500));
       if (cancelled) return;
 
-      setLoadingExit(true);
-      await new Promise((r) => setTimeout(r, 700));
-      if (cancelled) return;
       setIsLoading(false);
     };
     run();
@@ -47,5 +44,5 @@ export function useBootLoader() {
     };
   }, []);
 
-  return { isLoading, loadingExit, loadingLines, progress };
+  return { isLoading, loadingLines, progress };
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AnimatePresence } from "motion/react";
 import { NAV_SECTIONS } from "./data";
 import BootLoader from "./BootLoader";
 import Content from "./Content";
@@ -12,7 +13,7 @@ import { useScrollToTop } from "./hooks/useScrollToTop";
 import { useTheme } from "./hooks/useTheme";
 
 export default function Portfolio() {
-  const { isLoading, loadingExit, loadingLines, progress } = useBootLoader();
+  const { isLoading, loadingLines, progress } = useBootLoader();
   const { isDark, toggleTheme } = useTheme();
   const { activeSection, sectionsRef } = useScrollSpy(
     NAV_SECTIONS.map((s) => s.id),
@@ -29,13 +30,14 @@ export default function Portfolio() {
 
   return (
     <div className="dot-grid-bg page-frame min-h-screen relative">
-      {isLoading && (
-        <BootLoader
-          loadingLines={loadingLines}
-          progress={progress}
-          loadingExit={loadingExit}
-        />
-      )}
+      <AnimatePresence>
+        {isLoading && (
+          <BootLoader
+            loadingLines={loadingLines}
+            progress={progress}
+          />
+        )}
+      </AnimatePresence>
 
       <div aria-hidden={isLoading}>
         <Nav

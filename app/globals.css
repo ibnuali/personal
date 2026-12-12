@@ -40,7 +40,8 @@
   --grid-color: oklch(0.88 0 0);
   --dot-color: oklch(0.82 0 0);
   --section-border: oklch(0.88 0 0);
-  --nav-bg: rgba(250, 250, 250, 0.8);
+  --nav-bg: rgba(250, 250, 250, 0.72);
+  --nav-bg-fallback: rgba(250, 250, 250, 0.85);
   --glow-color: transparent;
   --badge-bg: oklch(0.96 0 0);
   --badge-border: oklch(0.88 0 0);
@@ -86,7 +87,9 @@
   --dot-color: oklch(0.26 0.01 260);
   --section-border: oklch(0.25 0.01 260);
   --nav-bg: oklch(0.145 0.01 260 / 0.82);
+  --nav-bg-fallback: rgba(20, 22, 30, 0.85);
   --glow-color: oklch(0.4 0.15 260 / 0.08);
+  --glow-color-fallback: rgba(80, 60, 180, 0.08);
   --badge-bg: oklch(0.19 0.01 260);
   --badge-border: oklch(0.29 0.02 260);
   --badge-text: oklch(0.75 0 0);
@@ -188,13 +191,17 @@
 }
 
 /* ── Sticky Navigation ── */
+/* ── Sticky Navigation (§12: translucent material) ── */
 .sticky-nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 50;
+  background: var(--nav-bg-fallback);
   background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 1px solid var(--section-border);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -262,6 +269,7 @@
 }
 
 .experience-card:hover {
+  background: var(--glow-color-fallback);
   background: var(--glow-color);
 }
 
@@ -298,6 +306,7 @@
   content: "";
   position: absolute;
   inset: 0;
+  background: linear-gradient(135deg, var(--glow-color-fallback), transparent 60%);
   background: linear-gradient(135deg, var(--glow-color), transparent 60%);
   opacity: 0;
   transition: opacity 0.35s ease;
@@ -314,7 +323,7 @@
 }
 
 .dark .project-card:hover {
-  box-shadow: 0 8px 32px oklch(0.3 0.1 260 / 0.15);
+  box-shadow: 0 8px 32px rgba(50, 30, 120, 0.15);
 }
 
 /* ── Social Link Card ── */
@@ -331,16 +340,17 @@
 
 .social-card:hover {
   border-color: var(--muted-foreground);
+  background: var(--glow-color-fallback);
   background: var(--glow-color);
 }
 
 /* ── Blue Glow Edge (dark mode only) ── */
 .dark .page-frame::before {
-  background: linear-gradient(to bottom, oklch(0.5 0.2 260 / 0.4), transparent 30%, transparent 70%, oklch(0.5 0.2 260 / 0.4));
+  background: linear-gradient(to bottom, rgba(100, 60, 200, 0.4), transparent 30%, transparent 70%, rgba(100, 60, 200, 0.4));
 }
 
 .dark .page-frame::after {
-  background: linear-gradient(to bottom, oklch(0.5 0.2 260 / 0.4), transparent 30%, transparent 70%, oklch(0.5 0.2 260 / 0.4));
+  background: linear-gradient(to bottom, rgba(100, 60, 200, 0.4), transparent 30%, transparent 70%, rgba(100, 60, 200, 0.4));
 }
 
 /* ── Blue glow at top for dark mode ── */
@@ -352,7 +362,7 @@
   transform: translateX(-50%);
   width: 80%;
   height: 50%;
-  background: radial-gradient(ellipse, oklch(0.4 0.18 260 / 0.12), transparent 70%);
+  background: radial-gradient(ellipse, rgba(80, 50, 180, 0.12), transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -411,36 +421,7 @@
   transform: translateY(-2px);
 }
 
-/* ── Animations ── */
-@layer utilities {
-  .animate-fade-in-up {
-    animation: fade-in-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  }
-
-  @keyframes fade-in-up {
-    from {
-      opacity: 0;
-      transform: translateY(24px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-/* Stagger animation for children */
-.stagger-children > * {
-  opacity: 0;
-  animation: fade-in-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
-.stagger-children > *:nth-child(2) { animation-delay: 0.1s; }
-.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
-.stagger-children > *:nth-child(4) { animation-delay: 0.2s; }
-.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
-.stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
+/* §4: Reveals handled by Motion springs in Content.tsx */
 
 /* ── Boot Loader ── */
 .loader-screen {
@@ -451,17 +432,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: oklch(0.06 0.01 260);
+  background: rgba(8, 10, 18, 1);
   transition:
     opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.loader-screen.exit {
-  opacity: 0;
-  transform: scale(1.02);
-  pointer-events: none;
-}
+/* Exit handled by Motion spring in BootLoader.tsx */
 
 /* scanline overlay */
 .loader-screen::before {
@@ -487,7 +464,7 @@
   background: radial-gradient(
     ellipse at center,
     transparent 50%,
-    oklch(0.06 0.01 260) 100%
+    rgba(8, 10, 18, 1) 100%
   );
   pointer-events: none;
   z-index: 1;
@@ -508,22 +485,22 @@
   gap: 0.5rem;
   font-size: 0.8rem;
   line-height: 1.8;
-  color: oklch(0.5 0 0);
+  color: rgba(128, 128, 128, 1);
   opacity: 0;
   animation: line-appear 0.3s ease forwards;
 }
 
 .loader-line.success {
-  color: oklch(0.65 0.15 260);
+  color: rgba(120, 80, 200, 1);
 }
 
 .loader-line .status {
-  color: oklch(0.65 0.15 260);
+  color: rgba(120, 80, 200, 1);
   font-weight: 500;
 }
 
 .loader-line .fail-status {
-  color: oklch(0.7 0.2 30);
+  color: rgba(220, 80, 60, 1);
 }
 
 @keyframes line-appear {
@@ -550,18 +527,18 @@
 .loader-progress-bar {
   width: 100%;
   height: 4px;
-  background: oklch(0.16 0.01 260);
+  background: rgba(20, 22, 30, 1);
   border-radius: 999px;
   overflow: hidden;
 }
 
 .loader-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, oklch(0.45 0.2 260), oklch(0.6 0.18 260), oklch(0.55 0.15 280));
+  background: linear-gradient(90deg, rgba(80, 50, 180, 1), rgba(120, 80, 200, 1), rgba(100, 70, 210, 1));
   border-radius: 999px;
   transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   position: relative;
-  box-shadow: 0 0 12px oklch(0.5 0.2 260 / 0.5), 0 0 4px oklch(0.6 0.18 260 / 0.3);
+  box-shadow: 0 0 12px rgba(100, 60, 200, 0.5), 0 0 4px rgba(120, 80, 200, 0.3);
 }
 
 /* shimmer sweep */
@@ -587,7 +564,7 @@
   margin-top: 0.5rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: oklch(0.4 0.05 260);
+  color: rgba(80, 60, 140, 1);
   text-align: right;
 }
 
@@ -596,7 +573,7 @@
   display: inline-block;
   width: 6px;
   height: 14px;
-  background: oklch(0.6 0.18 260);
+  background: rgba(120, 80, 200, 1);
   margin-left: 2px;
   animation: blink-cursor 0.8s step-end infinite;
   vertical-align: middle;
@@ -617,7 +594,7 @@
   transform: translate(-50%, -50%);
   background: radial-gradient(
     circle,
-    oklch(0.35 0.15 260 / 0.2),
+    rgba(70, 50, 150, 0.2),
     transparent 70%
   );
   pointer-events: none;
@@ -640,6 +617,7 @@
   color: var(--foreground);
 }
 
+/* Active indicator handled by Motion spring in Nav.tsx */
 .nav-link::after {
   content: "";
   position: absolute;
@@ -651,8 +629,7 @@
   transition: width 0.3s ease;
 }
 
-.nav-link:hover::after,
-.nav-link.active::after {
+.nav-link:hover::after {
   width: 100%;
 }
 
@@ -700,11 +677,92 @@ html.loading {
 
 /* Selection color */
 ::selection {
-  background: oklch(0.5 0.18 260 / 0.25);
+  background: rgba(100, 60, 200, 0.25);
 }
 
 .dark ::selection {
-  background: oklch(0.5 0.18 260 / 0.35);
+  background: rgba(100, 60, 200, 0.35);
+}
+
+/* ── §1: Pointer-down feedback (instant, on press) ── */
+.tech-badge:active,
+.nav-link:active,
+.theme-toggle:active,
+.scroll-top-btn:active {
+  transform: scale(0.96);
+  transition: transform 80ms ease-out;
+}
+
+.project-card:active,
+.social-card:active {
+  transform: scale(0.985);
+  transition: transform 80ms ease-out;
+}
+
+.experience-card:active {
+  background: var(--glow-color-fallback);
+  background: var(--glow-color);
+  transition: background 80ms ease-out;
+}
+
+/* ── §15: Typography — size-specific tracking ── */
+.section-header {
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  letter-spacing: -0.03em;
+  font-optical-sizing: auto;
+}
+
+/* ── §11: will-change hints for animated elements ── */
+.project-card,
+.social-card,
+.scroll-top-btn,
+.tech-badge {
+  will-change: transform;
+}
+
+/* ── §14: Reduced motion — cross-fade, no springs/slides ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+
+  .loader-screen {
+    display: none !important;
+  }
+
+  html.loading {
+    overflow: auto !important;
+  }
+
+  .stagger-children > * {
+    opacity: 1;
+    animation: none;
+  }
+
+  .scroll-top-btn {
+    transition: opacity 150ms ease !important;
+    transform: none !important;
+  }
+
+  .scroll-top-btn.visible {
+    transform: none !important;
+  }
+}
+
+/* ── §14: Reduced transparency — solid surfaces ── */
+@media (prefers-reduced-transparency: reduce) {
+  .sticky-nav {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* ── Responsive adjustments ── */
