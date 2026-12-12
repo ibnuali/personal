@@ -725,6 +725,15 @@ h1 {
 }
 
 
+/* Without JS (or before the fallback in index.html gives up on the bundle)
+   the boot screen would never finish: show the page instead. */
+html:not(.js) .loader-screen {
+  display: none;
+}
+html:not(.js).loading {
+  overflow: auto;
+}
+
 /* Boot loader: "done" fades in; the screen fades and grows as it leaves. */
 .loader-line .status {
   animation: status-in 0.35s var(--ease-spring) both;
