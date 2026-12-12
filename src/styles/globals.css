@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 :root {
   --font-inter: "Inter";
@@ -725,6 +724,67 @@ h1 {
   will-change: transform;
 }
 
+
+/* ── Motion (ported from motion/react springs: bounce 0 ≈ ease-out-quint) ── */
+:root {
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Plays once on load (hero). Only hidden when JS runs, so no-JS shows content. */
+@keyframes enter-in {
+  from {
+    opacity: 0;
+    transform: var(--enter-from);
+  }
+}
+.js .enter {
+  animation: enter-in 500ms var(--ease-spring) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+.enter-up-lg { --enter-from: translateY(30px); }
+.enter-up { --enter-from: translateY(20px); }
+.enter-up-sm { --enter-from: translateY(15px); }
+.enter-left { --enter-from: translateX(-10px); }
+.enter-scale { --enter-from: scale(0.9); animation-duration: 350ms !important; }
+
+/* Plays once when its section is first seen. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 500ms var(--ease-spring),
+    transform 500ms var(--ease-spring);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js .revealed .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* whileHover / whileTap equivalents */
+.js .revealed .experience-card.reveal:hover {
+  transform: translateX(4px);
+  transition-delay: 0ms;
+}
+.js .revealed .project-card.reveal:hover {
+  transform: translateY(-4px);
+  transition-delay: 0ms;
+}
+.js .revealed .project-card.reveal:active {
+  transform: scale(0.98);
+}
+.project-arrow,
+.email-arrow {
+  display: inline-flex;
+  transition: transform 350ms var(--ease-spring);
+}
+.project-card:hover .project-arrow {
+  transform: translate(2px, -2px);
+}
+.group:hover .email-arrow {
+  transform: translateX(4px);
+}
+
 /* ── §14: Reduced motion — cross-fade, no springs/slides ── */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -743,8 +803,11 @@ h1 {
     overflow: auto !important;
   }
 
-  .stagger-children > * {
+  .stagger-children > *,
+  .js .enter,
+  .js .reveal {
     opacity: 1;
+    transform: none;
     animation: none;
   }
 
