@@ -23,6 +23,8 @@ describe("App", () => {
         assert.include(result.html, 'id="app-root"')
         assert.include(result.html, 'id="work"')
         assert.include(result.html, "Len Inovasi Teknologi")
+        assert.include(result.html, 'class="sticky-nav"')
+        assert.include(result.html, 'data-section="intro"')
       }))
 
     it.effect("starts the boot timer once hydrated", () =>
@@ -56,10 +58,10 @@ describe("App", () => {
     Effect.gen(function*() {
       const s = Story.start(App, home) // boot timer stays pending
       assert.isTrue(s.model.isDark)
-      s.send(AppMessage.ClickedThemeToggle())
+      s.send(AppMessage.RequestedThemeChangeNav())
       assert.isFalse(s.model.isDark)
       assert.notInclude(htmlClassTokens(Story.head(App, s.model, home)), "dark")
-      s.send(AppMessage.ClickedThemeToggle())
+      s.send(AppMessage.RequestedThemeChangeNav())
       assert.isTrue(s.model.isDark)
       assert.include(htmlClassTokens(Story.head(App, s.model, home)), "dark")
     }))

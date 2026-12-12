@@ -3,6 +3,7 @@ import { Html, HtmlHead } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import { BootLine, BootLoader } from "./components/BootLoader.ts"
 import { SectionVisibility } from "./components/sectionVisibility.ts"
+import { Nav } from "./components/Nav.ts"
 import { HomePage } from "./pages/HomePage.ts"
 import { BOOT_SEQUENCE } from "./domain/portfolio.ts"
 import { AppRoute } from "./routes.ts"
@@ -10,7 +11,8 @@ import { homeHead } from "./seo.ts"
 
 export const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
-  ClickedThemeToggle: {},
+  RequestedThemeChangeNav: {},
+  RequestedScrollToTopNav: {},
   ChangedSectionVisibility: { entries: Schema.Array(SectionVisibility) },
   CompletedBootStep: {},
   CompletedLoaderExit: {}
@@ -72,7 +74,8 @@ export const App = Html.component({
   update: ($, message) =>
     AppMessage.match(message, {
       ChangedRoute: ({ route }) => $.evolve({ route }),
-      ClickedThemeToggle: () => $.evolve({ isDark: (dark) => !dark }),
+      RequestedThemeChangeNav: () => $.evolve({ isDark: (dark) => !dark }),
+      RequestedScrollToTopNav: () => $.model,
       ChangedSectionVisibility: ({ entries }) => {
         const visible = entries.filter((e) => e.visible).map((e) => e.id)
         const last = visible.at(-1)
@@ -121,6 +124,13 @@ export const App = Html.component({
           leaving: model.boot.phase === "leaving"
         }),
       h.div.attr("aria-hidden", model.boot.phase === "done" ? "false" : "true").children(
+        Nav(h, {
+          props: { activeSection: model.activeSection },
+          onEmit: {
+            RequestedThemeChange: () => AppMessage.RequestedThemeChangeNav(),
+            RequestedScrollToTop: () => AppMessage.RequestedScrollToTopNav()
+          }
+        }),
         HomePage(h, {
           revealed: model.revealed,
           onSectionVisibility: (entries) => AppMessage.ChangedSectionVisibility({ entries })

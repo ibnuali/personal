@@ -738,6 +738,35 @@ h1 {
   pointer-events: none;
 }
 
+/* Nav: indicator slides between links; theme icons swap with a turn. */
+.nav-indicator {
+  transition:
+    left 400ms var(--ease-spring),
+    width 400ms var(--ease-spring);
+}
+.theme-toggle {
+  position: relative;
+}
+.theme-icon {
+  display: inline-flex;
+  transition:
+    transform 250ms var(--ease-spring),
+    opacity 250ms var(--ease-spring);
+}
+.theme-icon-moon {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+}
+.theme-icon-sun { opacity: 0; transform: rotate(-90deg); }
+.theme-icon-moon { opacity: 1; transform: none; }
+.dark .theme-icon-sun { opacity: 1; transform: none; }
+.dark .theme-icon-moon { opacity: 0; transform: rotate(90deg); }
+.theme-toggle:active {
+  transform: scale(0.9) rotate(15deg);
+}
+
 /* ── Motion (ported from motion/react springs: bounce 0 ≈ ease-out-quint) ── */
 :root {
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
