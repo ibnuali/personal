@@ -767,6 +767,30 @@ h1 {
   transform: scale(0.9) rotate(15deg);
 }
 
+/* Scroll-to-top: springs in with a slight overshoot, out without. */
+.scroll-top-btn {
+  transform: translateY(10px) scale(0.95);
+  pointer-events: none;
+  transition:
+    opacity 300ms var(--ease-spring),
+    transform 300ms var(--ease-spring),
+    border-color 300ms ease;
+}
+.scroll-top-btn.visible {
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 300ms ease;
+}
+.scroll-top-btn.visible:hover {
+  transform: translateY(-3px);
+}
+.scroll-top-btn.visible:active {
+  transform: scale(0.9);
+}
+
 /* ── Motion (ported from motion/react springs: bounce 0 ≈ ease-out-quint) ── */
 :root {
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);

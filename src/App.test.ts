@@ -5,7 +5,7 @@ import { ssr } from "@effect/ui/html/testing"
 import { Story } from "@effect/ui/testing"
 import { assert, describe, it } from "@effect/vitest"
 import { Effect } from "effect"
-import { App, AppMessage, WaitForBootStep, WaitForLoaderExit } from "./App.ts"
+import { App, AppMessage, ScrollToTop, WaitForBootStep, WaitForLoaderExit } from "./App.ts"
 import { BOOT_SEQUENCE } from "./domain/portfolio.ts"
 import { AppRoute } from "./routes.ts"
 import { appTestLayer } from "./testing.ts"
@@ -97,5 +97,24 @@ describe("App", () => {
       s.resolve(WaitForLoaderExit, AppMessage.CompletedLoaderExit())
       assert.strictEqual(s.model.boot.phase, "done")
       assert.notInclude(htmlClassTokens(Story.head(App, s.model, home)), "loading")
+    }))
+
+  it.effect("shows the scroll-to-top button past the threshold and scrolls up on request", () =>
+    Effect.gen(function*() {
+      const s = Story.start(App, home) // boot timer stays pending
+      assert.isFalse(s.model.showScrollTop)
+      s.send(AppMessage.ScrolledPastThreshold({ past: true }))
+      assert.isTrue(s.model.showScrollTop)
+      s.send(AppMessage.ClickedScrollToTop())
+      assert.ok(s.pending.some((p) => p.command.name === ScrollToTop.name))
+      s.send(AppMessage.ScrolledPastThreshold({ past: false }))
+      assert.isFalse(s.model.showScrollTop)
+    }))
+
+  it.effect("the nav's IA button also scrolls to top", () =>
+    Effect.gen(function*() {
+      const s = Story.start(App, home) // boot timer stays pending
+      s.send(AppMessage.RequestedScrollToTopNav())
+      assert.ok(s.pending.some((p) => p.command.name === ScrollToTop.name))
     }))
 })

@@ -24,7 +24,7 @@ export const NavModel = Schema.Struct({
 
 export const ScrollToSection = Command.make(
   "ScrollToSection",
-  { args: { id: Schema.String } },
+  { args: { id: Schema.String }, mode: "switch" },
   ({ id }) =>
     Effect.sync(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })).pipe(
       Effect.as(Component.noop)

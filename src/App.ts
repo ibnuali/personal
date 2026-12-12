@@ -1,9 +1,11 @@
-import { Command, Router, UiSchema } from "@effect/ui"
+import { Command, Component, Mount, Router, UiSchema } from "@effect/ui"
 import { Html, HtmlHead } from "@effect/ui/html"
 import { Effect, Schema } from "effect"
 import { BootLine, BootLoader } from "./components/BootLoader.ts"
 import { SectionVisibility } from "./components/sectionVisibility.ts"
 import { Nav } from "./components/Nav.ts"
+import { TrackScroll } from "./components/scrollPosition.ts"
+import { ScrollToTop as ScrollToTopButton } from "./components/ScrollToTop.ts"
 import { HomePage } from "./pages/HomePage.ts"
 import { BOOT_SEQUENCE } from "./domain/portfolio.ts"
 import { AppRoute } from "./routes.ts"
@@ -14,9 +16,20 @@ export const AppMessage = UiSchema.TaggedEnum({
   RequestedThemeChangeNav: {},
   RequestedScrollToTopNav: {},
   ChangedSectionVisibility: { entries: Schema.Array(SectionVisibility) },
+  ScrolledPastThreshold: { past: Schema.Boolean },
+  ClickedScrollToTop: {},
   CompletedBootStep: {},
   CompletedLoaderExit: {}
 })
+
+/** Distance in px after which the scroll-to-top button shows (original useScrollToTop). */
+const SCROLL_TOP_THRESHOLD = 400
+
+export const ScrollToTop = Command.make(
+  "ScrollToTop",
+  { mode: "switch" },
+  () => Effect.sync(() => window.scrollTo({ top: 0, behavior: "smooth" })).pipe(Effect.as(Component.noop))
+)
 
 /** Waits out one boot line (the original setTimeout per step). */
 export const WaitForBootStep = Command.make(
@@ -48,6 +61,7 @@ export const AppModel = Schema.Struct({
   isDark: Schema.Boolean,
   revealed: Schema.Array(Schema.String),
   activeSection: Schema.String,
+  showScrollTop: Schema.Boolean,
   boot: BootModel
 })
 export type AppModel = typeof AppModel.Type
@@ -64,6 +78,7 @@ export const App = Html.component({
       isDark: true,
       revealed: [],
       activeSection: "intro",
+      showScrollTop: false,
       boot: {
         phase: "running",
         step: 0,
@@ -75,7 +90,9 @@ export const App = Html.component({
     AppMessage.match(message, {
       ChangedRoute: ({ route }) => $.evolve({ route }),
       RequestedThemeChangeNav: () => $.evolve({ isDark: (dark) => !dark }),
-      RequestedScrollToTopNav: () => $.model,
+      RequestedScrollToTopNav: () => $.run(ScrollToTop.make()),
+      ClickedScrollToTop: () => $.run(ScrollToTop.make()),
+      ScrolledPastThreshold: ({ past }) => $.evolve({ showScrollTop: past }),
       ChangedSectionVisibility: ({ entries }) => {
         const visible = entries.filter((e) => e.visible).map((e) => e.id)
         const last = visible.at(-1)
@@ -115,7 +132,15 @@ export const App = Html.component({
     ...(model.route._tag === "Home" ? homeHead : [])
   ],
   view: (h, model) =>
-    h.div.id("app-root").class("dot-grid-bg page-frame min-h-screen relative").children(
+    h.div
+      .id("app-root")
+      .class("dot-grid-bg page-frame min-h-screen relative")
+      .onMount(
+        TrackScroll({ threshold: SCROLL_TOP_THRESHOLD }).pipe(
+          Mount.map((past) => AppMessage.ScrolledPastThreshold({ past }))
+        )
+      )
+      .children(
       model.boot.phase === "done"
         ? null
         : BootLoader(h, {
@@ -134,7 +159,8 @@ export const App = Html.component({
         HomePage(h, {
           revealed: model.revealed,
           onSectionVisibility: (entries) => AppMessage.ChangedSectionVisibility({ entries })
-        })
+        }),
+        ScrollToTopButton(h, { show: model.showScrollTop, onClick: AppMessage.ClickedScrollToTop() })
       )
     )
 })
