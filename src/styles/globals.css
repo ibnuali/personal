@@ -488,7 +488,7 @@
   line-height: 1.8;
   color: rgba(128, 128, 128, 1);
   opacity: 0;
-  animation: line-appear 0.3s ease forwards;
+  animation: line-appear 0.35s var(--ease-spring) forwards;
 }
 
 .loader-line.success {
@@ -507,7 +507,7 @@
 @keyframes line-appear {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateX(-8px);
   }
   to {
     opacity: 1;
@@ -537,7 +537,7 @@
   height: 100%;
   background: linear-gradient(90deg, rgba(80, 50, 180, 1), rgba(120, 80, 200, 1), rgba(100, 70, 210, 1));
   border-radius: 999px;
-  transition: width 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: width 0.4s var(--ease-spring);
   position: relative;
   box-shadow: 0 0 12px rgba(100, 60, 200, 0.5), 0 0 4px rgba(120, 80, 200, 0.3);
 }
@@ -724,6 +724,19 @@ h1 {
   will-change: transform;
 }
 
+
+/* Boot loader: "done" fades in; the screen fades and grows as it leaves. */
+.loader-line .status {
+  animation: status-in 0.35s var(--ease-spring) both;
+}
+@keyframes status-in {
+  from { opacity: 0; }
+}
+.loader-screen.leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
 
 /* ── Motion (ported from motion/react springs: bounce 0 ≈ ease-out-quint) ── */
 :root {

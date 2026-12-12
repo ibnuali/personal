@@ -5,7 +5,8 @@ import { ssr } from "@effect/ui/html/testing"
 import { Story } from "@effect/ui/testing"
 import { assert, describe, it } from "@effect/vitest"
 import { Effect } from "effect"
-import { App, AppMessage } from "./App.ts"
+import { App, AppMessage, WaitForBootStep, WaitForLoaderExit } from "./App.ts"
+import { BOOT_SEQUENCE } from "./domain/portfolio.ts"
 import { AppRoute } from "./routes.ts"
 import { appTestLayer } from "./testing.ts"
 
@@ -22,6 +23,13 @@ describe("App", () => {
         assert.include(result.html, 'id="app-root"')
         assert.include(result.html, 'id="work"')
         assert.include(result.html, "Len Inovasi Teknologi")
+      }))
+
+    it.effect("starts the boot timer once hydrated", () =>
+      Effect.gen(function*() {
+        const result = yield* ssr(App, Router.props(AppRoute))
+        assert.include(result.html, "loader-screen")
+        assert.ok(result.commands.some((c) => c.name === "WaitForBootStep"))
       }))
 
     it.effect("server-renders the SEO head", () =>
@@ -46,7 +54,7 @@ describe("App", () => {
 
   it.effect("theme starts dark and toggles back and forth", () =>
     Effect.gen(function*() {
-      const s = yield* Story.make(App, home)
+      const s = Story.start(App, home) // boot timer stays pending
       assert.isTrue(s.model.isDark)
       s.send(AppMessage.ClickedThemeToggle())
       assert.isFalse(s.model.isDark)
@@ -58,7 +66,7 @@ describe("App", () => {
 
   it.effect("a section coming into view becomes active and stays revealed", () =>
     Effect.gen(function*() {
-      const s = yield* Story.make(App, home)
+      const s = Story.start(App, home) // boot timer stays pending
       assert.strictEqual(s.model.activeSection, "intro")
       s.send(AppMessage.ChangedSectionVisibility({ entries: [{ id: "work", visible: true }] }))
       assert.strictEqual(s.model.activeSection, "work")
@@ -66,5 +74,26 @@ describe("App", () => {
       s.send(AppMessage.ChangedSectionVisibility({ entries: [{ id: "work", visible: false }] }))
       assert.include(s.model.revealed, "work")
       assert.strictEqual(s.model.activeSection, "work")
+    }))
+
+  it.effect("runs the boot sequence, then leaves and unlocks the page", () =>
+    Effect.gen(function*() {
+      const n = BOOT_SEQUENCE.length
+      const s = yield* Story.make(App, home)
+      assert.strictEqual(s.model.boot.phase, "running")
+      assert.include(htmlClassTokens(Story.head(App, s.model, home)), "loading")
+      for (let i = 0; i < n; i++) {
+        assert.deepStrictEqual(s.pending[0]?.command.args, { delay: BOOT_SEQUENCE[i]!.delay })
+        assert.strictEqual(s.model.boot.lines[i]?.status, "loading")
+        assert.strictEqual(s.model.boot.progress, Math.round(((i + 0.5) / n) * 100))
+        s.resolve(WaitForBootStep, AppMessage.CompletedBootStep())
+        assert.strictEqual(s.model.boot.lines[i]?.status, "done")
+        if (i + 1 < n) assert.strictEqual(s.model.boot.lines.length, i + 2)
+      }
+      assert.strictEqual(s.model.boot.progress, 100)
+      assert.strictEqual(s.model.boot.phase, "leaving")
+      s.resolve(WaitForLoaderExit, AppMessage.CompletedLoaderExit())
+      assert.strictEqual(s.model.boot.phase, "done")
+      assert.notInclude(htmlClassTokens(Story.head(App, s.model, home)), "loading")
     }))
 })
